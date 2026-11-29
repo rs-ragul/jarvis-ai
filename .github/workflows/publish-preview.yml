@@ -1,0 +1,24 @@
+name: Publish Jarvis 0.1 preview
+on:
+  push:
+    paths: ['.github/workflows/publish-preview.yml']
+jobs:
+  publish:
+    if: github.repository == 'rs-ragul/jarvis-ai'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46294680755
+          name: Jarvis-APK
+      - name: Verify and publish existing APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          verifier=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$verifier" verify Jarvis.apk
+          gh release create v0.1-preview Jarvis.apk --repo "$GITHUB_REPOSITORY" --target 9db3642ea95935a09ffbd5fddbd33d4bab08a686 --prerelease --title 'Jarvis 0.1 preview' --notes 'Android 12 or newer. Download Jarvis.apk on your phone and open it to install. This fork preview uses the debug signature from build 1. Future builds signed with a different key may require a reinstall.'
